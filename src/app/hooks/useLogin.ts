@@ -90,6 +90,7 @@ function useLogin() {
         theme: "colored",
         transition: Slide,
       });
+      router.replace("/");
       router.refresh();
     } catch (e) {
       const error = e as Error;

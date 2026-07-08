@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import getInitials from "@/app/utils/functions/getInitials";
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
+import { supabase } from "@/app/utils/supabase";
 import { useRouter } from "next/navigation";
 type ProfileProps = {
   userName: string;
@@ -31,7 +31,6 @@ function Avatar({ userName }: { userName: string }) {
 }
 
 function LogOut() {
-  const supabase = createClientComponentClient();
   const router = useRouter();
   const handleSignOut = async () => {
     await supabase.auth.signOut();
