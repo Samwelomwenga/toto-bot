@@ -6,7 +6,7 @@ import { IoSend } from "react-icons/io5";
 import loadingGif from "../../public/loading.gif";
 import { ChatInitialState } from "@/app/hooks/useChatHandlers";
 import Logo from "./Logo";
-import ChatPlaceholder from "ChatPlaceholder";
+import ChatPlaceholder from "../../ChatPlaceholder";
 
 type MyComponentProps = {
   chatState: ChatInitialState;
