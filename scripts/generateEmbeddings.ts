@@ -8,17 +8,15 @@ export async function generateEmbeddings() {
   for (const document of documents)  {
     const input = document.pageContent.replace(/\n/g, " ");
     try {
-      const embeddingResponse = await (
-        await openai.createEmbedding({
-          model: "text-embedding-ada-002",
-          input,
-        })
-        ).json();
-        console.log("embeddingResponse", embeddingResponse);
+      const embeddingResponse = await openai.embeddings.create({
+        model: "text-embedding-ada-002",
+        input,
+      });
+      console.log("embeddingResponse", embeddingResponse);
       const [{ embedding }] = embeddingResponse.data;
       await supabase.from("documents").insert({
         content: input,
-        embedding,
+        embedding: `[${embedding.join(",")}]`,
       });
     } catch (error) {
       console.error(error);

@@ -1,5 +1,5 @@
-import { openai } from "@/app/utils/openai";
-import { OpenAIStream, StreamingTextResponse } from "ai";
+import { openai } from "@ai-sdk/openai";
+import { createUIMessageStreamResponse, streamText, toUIMessageStream } from "ai";
 import { injectCustomData } from "./injectCustomData";
 
 export const runtime = "edge";
@@ -10,15 +10,12 @@ export async function POST(req: Request) {
   const { messages } = await req.json();
   const messagesWithCustomData = await injectCustomData(messages);
   // Request the OpenAI API for the response based on the prompt
-  const response = await openai.createChatCompletion({
-    model: "gpt-3.5-turbo",
-    stream: true,
+  const result = streamText({
+    model: openai("gpt-4o-mini"),
     messages: messagesWithCustomData,
   });
 
-  // Convert the response into a friendly text-stream
-  const stream = OpenAIStream(response);
-
-  // Respond with the stream
-  return new StreamingTextResponse(stream);
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({ stream: result.stream }),
+  });
 }

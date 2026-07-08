@@ -1,5 +1,7 @@
-import { FormEvent, useCallback, useEffect, useReducer } from "react";
-import { useChat } from "ai/react";
+import { ChangeEvent, FormEvent, useCallback, useEffect, useReducer, useState } from "react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
+import type { UIMessage } from "ai";
 import chatReducer from "@/app/utils/reducers/chatReducer";
 import insertConversation from "../utils/functions/insertConversation";
 import updateConversation from "../utils/functions/updateConversation";
@@ -11,6 +13,18 @@ export type Message = {
   role: string;
   content: string;
 };
+
+const getMessageText = (message: UIMessage) =>
+  message.parts
+    .filter((part) => part.type === "text")
+    .map((part) => part.text)
+    .join("\n");
+
+const toStoredMessage = (message: UIMessage): Message => ({
+  id: message.id,
+  role: message.role,
+  content: getMessageText(message),
+});
 
 export type ChatInitialState = {
   conversationId: string | null;
@@ -28,8 +42,11 @@ function useChatHandlers() {
     error: null,
   };
   const [chatState, dispatch] = useReducer(chatReducer, chatInitialState);
-  const { messages, input, handleInputChange, handleSubmit } = useChat({
-    api: "/api/chat",
+  const [input, setInput] = useState("");
+  const { messages, sendMessage } = useChat({
+    transport: new DefaultChatTransport({
+      api: "/api/chat",
+    }),
   });
   // Debounced function to update messages
   const debouncedUpdateMessages = useCallback(
@@ -43,13 +60,26 @@ function useChatHandlers() {
     // Call debouncedUpdateMessages only if there's a new message and some time has passed
     if (messages.length > 0) {
       console.log("messages", messages);
-      debouncedUpdateMessages(messages);
+      debouncedUpdateMessages(messages.map(toStoredMessage));
     }
   }, [messages]);
 
+  const handleInputChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setInput(event.target.value);
+  };
+
   const handleChatSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event?.preventDefault();
-    handleSubmit(event);
+    const text = input.trim();
+    if (!text) {
+      return;
+    }
+
+    setInput("");
+    await sendMessage({
+      role: "user",
+      parts: [{ type: "text", text }],
+    });
   };
 
   async function updateMessages(chatMessages: Message[]) {
