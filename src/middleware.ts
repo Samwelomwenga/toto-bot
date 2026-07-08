@@ -1,24 +1,54 @@
-import { createMiddlewareClient } from "@supabase/auth-helpers-nextjs";
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 
 import type { NextRequest } from "next/server";
-// import type { Database } from '@/lib/database.types'
+import type { Database } from "../lib/database.types";
 
 export async function middleware(req: NextRequest) {
-  const res = NextResponse.next();
+  let res = NextResponse.next({
+    request: {
+      headers: req.headers,
+    },
+  });
 
-  // Create a Supabase client configured to use cookies
-  const supabase = createMiddlewareClient<Database>({ req, res });
+  const supabase = createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return req.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => req.cookies.set(name, value));
+          res = NextResponse.next({
+            request: {
+              headers: req.headers,
+            },
+          });
+          cookiesToSet.forEach(({ name, value, options }) => {
+            res.cookies.set(name, value, options);
+          });
+        },
+      },
+    }
+  );
 
   // Refresh session if expired - required for Server Components
   const {
-    data: { session },
-    error,
-  } = await supabase.auth.getSession();
+    data: { user },
+  } = await supabase.auth.getUser();
   const isSignUpPath = req.nextUrl.pathname.includes("/signup");
   const isRecoverPath = req.nextUrl.pathname.includes("/recover");
-  if (!session && !isSignUpPath&&!isRecoverPath) {
-    return NextResponse.rewrite(new URL("/login", req.url));
+  const isLoginPath = req.nextUrl.pathname.includes("/login");
+  const isPublicAuthPath = isSignUpPath || isRecoverPath || isLoginPath;
+
+  if (user && isPublicAuthPath) {
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
+  if (!user && !isPublicAuthPath) {
+    return NextResponse.redirect(new URL("/login", req.url));
   }
 
   return res;

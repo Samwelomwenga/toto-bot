@@ -9,7 +9,7 @@ const useHistoryClick = ({ chatState, dispatch }: UseHistoryClickProps) => {
       const { data, error } = await supabase
         .from("conversations")
         .select("*")
-        .eq(" conversation_id", conversationId);
+        .eq("conversation_id", conversationId);
       if (error) {
         console.log("error", error.message);
         throw new Error(error.message);
