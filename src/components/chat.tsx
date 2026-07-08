@@ -1,9 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent } from "react";
-import Image from "next/image";
 import { IoSend } from "react-icons/io5";
-import loadingGif from "../../public/loading.gif";
 import { ChatInitialState } from "@/app/hooks/useChatHandlers";
 import Logo from "./Logo";
 import ChatPlaceholder from "../../ChatPlaceholder";
@@ -45,11 +43,7 @@ export default function MyComponent({
                 <span className="font-semibold">
                   {message.role === "user" ? "User: " : "BOT: "}
                 </span>
-                {chatState.loadingMessages ? (
-                  <Image src={loadingGif} alt="loading" />
-                ) : (
-                  message.content
-                )}
+                {message.content}
               </li>
             )
           )
