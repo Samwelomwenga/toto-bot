@@ -1,4 +1,4 @@
-import { openai } from "@/app/utils/openai";
+import { createEmbedding } from "@/app/utils/gemini";
 import { supabase } from "@/app/utils/supabase";
 import { convertToModelMessages } from "ai";
 import type { ModelMessage, UIMessage } from "ai";
@@ -17,11 +17,7 @@ export const injectCustomData = async (
     return [];
   }
   const input = getMessageText(lastMessage);
-  const embeddingResponse = await openai.embeddings.create({
-    model: "text-embedding-ada-002",
-    input,
-  });
-  const [{ embedding }] = embeddingResponse.data;
+  const embedding = await createEmbedding(input);
   const { data: documents } = await supabase.rpc("match_documents", {
     query_embedding: `[${embedding.join(",")}]`,
     match_threshold: 0.78, // Choose an appropriate threshold for your data

@@ -1,4 +1,4 @@
-import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 import { createUIMessageStreamResponse, streamText, toUIMessageStream } from "ai";
 import { injectCustomData } from "./injectCustomData";
 
@@ -9,9 +9,9 @@ export async function POST(req: Request) {
   // Extract the `messages` from the body of the request
   const { messages } = await req.json();
   const messagesWithCustomData = await injectCustomData(messages);
-  // Request the OpenAI API for the response based on the prompt
+  // Request Gemini for the response based on the prompt.
   const result = streamText({
-    model: openai("gpt-4o-mini"),
+    model: google("gemini-2.5-flash"),
     messages: messagesWithCustomData,
   });
 
