@@ -1,7 +1,14 @@
 import { createEmbedding } from "@/app/utils/gemini";
-import { supabase } from "@/app/utils/supabase";
+import { db } from "@/db";
+import { sql } from "drizzle-orm";
 import { convertToModelMessages } from "ai";
 import type { ModelMessage, UIMessage } from "ai";
+
+type MatchedDocument = {
+  id: number;
+  content: string | null;
+  similarity: number;
+};
 
 const getMessageText = (message: UIMessage) =>
   message.parts
@@ -18,17 +25,23 @@ export const injectCustomData = async (
   }
   const input = getMessageText(lastMessage);
   const embedding = await createEmbedding(input);
-  const { data: documents } = await supabase.rpc("match_documents", {
-    query_embedding: `[${embedding.join(",")}]`,
-    match_threshold: 0.78, // Choose an appropriate threshold for your data
-    match_count: 10, // Choose the number of matches
-  });
+  const queryEmbedding = `[${embedding.join(",")}]`;
+  const documents = await db.execute<MatchedDocument>(sql`
+    select *
+    from public.match_documents(
+      ${queryEmbedding}::vector(768),
+      ${0.78},
+      ${10}
+    )
+  `);
   let contextText = "";
   if(documents){
   for (let i = 0; i < documents.length; i++) {
     const document = documents[i];
     const content = document.content;
-    contextText += `${content.trim()}---\n`;
+    if (content) {
+      contextText += `${content.trim()}---\n`;
+    }
   }
 }
   const prompt = `
