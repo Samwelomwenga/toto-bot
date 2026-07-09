@@ -1,15 +1,12 @@
 import { Slide, toast } from "react-toastify";
+import { useDeleteConversationMutation } from "@/features/conversations/hooks/useDeleteConversationMutation";
 
 function useDeleteHistory() {
+  const deleteConversation = useDeleteConversationMutation();
+
   const handleDeleteHistory = async (conversationId: string) => {
     try {
-      const response = await fetch(`/api/conversations/${conversationId}`, {
-        method: "DELETE",
-      });
-      if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(body?.error ?? "Failed to delete conversation");
-      }
+      await deleteConversation.mutateAsync(conversationId);
       toast.success("History Deleted Successfully", {
         position: "top-center",
         autoClose: 2000,

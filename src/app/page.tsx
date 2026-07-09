@@ -22,7 +22,7 @@ export default function Page() {
     }
   }) as React.MutableRefObject<HTMLElement>;
 
-  const { chatState, handleChatSubmit, handleInputChange, input, dispatch } =
+  const { chatState, handleChatSubmit, handleInputChange, input, selectConversation } =
     useChatHandlers();
   const { messages } = chatState;
   return (
@@ -32,7 +32,7 @@ export default function Page() {
         <ThemeSwitcher isHomeLarge={true} />
         <Header isOpen={isOpen} toggle={toggle}  />
         <Menu isOpen={isOpen} ref={ref}>
-          <ChatHistory chatState={chatState} dispatch={dispatch} />
+          <ChatHistory onSelectConversation={selectConversation} />
         </Menu>
         {messages.length ? (
           <div className="hidden md:block lg:pl-14">

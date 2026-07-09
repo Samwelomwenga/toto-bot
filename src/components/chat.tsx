@@ -2,12 +2,12 @@
 
 import { ChangeEvent, FormEvent } from "react";
 import { IoSend } from "react-icons/io5";
-import { ChatInitialState } from "@/app/hooks/useChatHandlers";
+import { ChatState } from "@/app/hooks/useChatHandlers";
 import Logo from "./Logo";
 import ChatPlaceholder from "../../ChatPlaceholder";
 
 type MyComponentProps = {
-  chatState: ChatInitialState;
+  chatState: ChatState;
   handleChatSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
   handleInputChange: (
     e: ChangeEvent<HTMLInputElement> | ChangeEvent<HTMLTextAreaElement>

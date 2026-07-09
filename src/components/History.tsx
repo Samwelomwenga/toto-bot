@@ -7,14 +7,13 @@ import useDeleteHistory from "@/app/hooks/useDeleteHistory";
 type HistoryProps = {
   conversationId: string;
   messages: Message[];
-} & ChatHistoryProps;
+} & Pick<ChatHistoryProps, "onSelectConversation">;
 function History({
   conversationId,
   messages,
-  chatState,
-  dispatch,
+  onSelectConversation,
 }: HistoryProps) {
-  const { handleHistoryClick } = useHistoryClick({ chatState, dispatch });
+  const { handleHistoryClick } = useHistoryClick({ onSelectConversation });
   const { handleDeleteHistory } = useDeleteHistory();
   return (
     <div className="p-2 border-b-2 border-yellow-green dark:border-bright-orange hover:cursor-pointer flex justify-between">

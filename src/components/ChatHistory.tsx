@@ -1,29 +1,25 @@
-import { Dispatch } from "react";
-import { ChatInitialState } from "@/app/hooks/useChatHandlers";
 import useHistory from "@/app/hooks/useHistory";
-import useHistoryClick from "@/app/hooks/useHistoryClick";
-import { ChatAction } from "@/app/utils/reducers/chatReducer";
 import History from "./History";
 
 export type ChatHistoryProps = {
-  chatState: ChatInitialState;
-  dispatch: Dispatch<ChatAction>;
+  onSelectConversation: (conversation: Conversation) => void;
 };
 
-function ChatHistory({ chatState, dispatch }: ChatHistoryProps) {
-  const { history,loading } = useHistory();
+function ChatHistory({ onSelectConversation }: ChatHistoryProps) {
+  const { history,loading,error } = useHistory();
   return (
     <div className=" fixed top-20 left-4 bottom-20 w-64 md:w-60 p-3">
       <h2 className="text-center text-yellow-green dark:text-bright-orange text-lg font-bold">Chat History</h2>
       <div className="overflow-y-auto">
-        {history.length ? (
+        {error ? (
+          <p className="text-center text-sm text-red-400">{error.message}</p>
+        ) : history.length ? (
           history.map((chat) => (
             <History
               key={chat.id}
               conversationId={chat.id}
               messages={chat.messages}
-              chatState={chatState}
-              dispatch={dispatch}
+              onSelectConversation={onSelectConversation}
             />
           ))
         ) : 

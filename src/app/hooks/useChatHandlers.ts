@@ -1,11 +1,10 @@
-import { ChangeEvent, FormEvent, useCallback, useEffect, useReducer, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useEffectEvent, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import type { UIMessage } from "ai";
-import chatReducer from "@/app/utils/reducers/chatReducer";
-import insertConversation from "../utils/functions/insertConversation";
-import updateConversation from "../utils/functions/updateConversation";
-import { debounce } from "lodash";
+import { API_ROUTES } from "@/constants/api";
+import { useCreateConversationMutation } from "@/features/conversations/hooks/useCreateConversationMutation";
+import { useUpdateConversationMutation } from "@/features/conversations/hooks/useUpdateConversationMutation";
 
 export type Message = {
   id: string;
@@ -25,42 +24,52 @@ const toStoredMessage = (message: UIMessage): Message => ({
   content: getMessageText(message),
 });
 
-export type ChatInitialState = {
+export type ChatState = {
   conversationId: string | null;
   messages: Message[];
   userId?: string;
   loadingMessages: boolean;
   error: { message: string; isError: boolean } | null;
 };
+
 function useChatHandlers() {
-  const chatInitialState: ChatInitialState = {
-    conversationId: null,
-    messages: [],
-    userId: "",
-    loadingMessages: false,
-    error: null,
-  };
-  const [chatState, dispatch] = useReducer(chatReducer, chatInitialState);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [storedMessages, setStoredMessages] = useState<Message[]>([]);
+  const [userId, setUserId] = useState<string>();
+  const [error, setError] = useState<ChatState["error"]>(null);
   const [input, setInput] = useState("");
+  const { mutateAsync: createConversation, isPending: isCreatingConversation } =
+    useCreateConversationMutation();
+  const { mutateAsync: updateConversation, isPending: isUpdatingConversation } =
+    useUpdateConversationMutation();
   const { messages, sendMessage } = useChat({
     transport: new DefaultChatTransport({
-      api: "/api/chat",
+      api: API_ROUTES.chat,
     }),
   });
-  // Debounced function to update messages
-  const debouncedUpdateMessages = useCallback(
-    debounce((chatMessages: Message[]) => {
-      updateMessages(chatMessages);
-    }, 1000), // Adjust debounce time as needed
-    [chatState] // Add other dependencies if needed
-  );
 
-  useEffect(() => {
-    // Call debouncedUpdateMessages only if there's a new message and some time has passed
-    if (messages.length > 0) {
-      debouncedUpdateMessages(messages.map(toStoredMessage));
+  const persistMessages = useEffectEvent(async (chatMessages: Message[]) => {
+    try {
+      setError(null);
+
+      if (conversationId) {
+        const conversation = await updateConversation({
+          id: conversationId,
+          messages: chatMessages,
+        });
+        setStoredMessages(conversation.messages);
+        return;
+      }
+
+      const conversation = await createConversation(chatMessages);
+      setConversationId(conversation.id);
+      setStoredMessages(conversation.messages);
+      setUserId(conversation.userId);
+    } catch (caughtError) {
+      const nextError = caughtError as Error;
+      setError({ message: nextError.message, isError: true });
     }
-  }, [messages]);
+  });
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setInput(event.target.value);
@@ -80,48 +89,36 @@ function useChatHandlers() {
     });
   };
 
-  async function updateMessages(chatMessages: Message[]) {
-    dispatch({ type: "SET_LOADING_MESSAGES", payload: true });
-    try {
-      if (chatState && chatState?.conversationId) {
-        const data = await updateConversation(
-          chatMessages,
-          chatState.conversationId
-        );
-        if (data) {
-          dispatch({ type: "UPDATE_CHAT_STATE", payload: data.messages });
-        }
-        return;
-      }
+  const selectConversation = (conversation: Conversation) => {
+    setConversationId(conversation.id);
+    setStoredMessages(conversation.messages);
+    setUserId(conversation.userId);
+    setError(null);
+  };
 
-      const data = await insertConversation(chatMessages);
-      if (data) {
-        dispatch({
-          type: "SET_CHAT_STATE",
-          payload: {
-            conversationId: data.id,
-            messages: data.messages,
-            userId: data.userId,
-          },
-        });
-      }
-    } catch (error) {
-      const e = error as Error;
-      dispatch({
-        type: "SET_ERROR",
-        payload: { message: e.message, isError: true },
-      });
-    } finally {
-      dispatch({ type: "SET_LOADING_MESSAGES", payload: false });
+  useEffect(() => {
+    if (messages.length > 0) {
+      const timeoutId = window.setTimeout(() => {
+        persistMessages(messages.map(toStoredMessage));
+      }, 1000);
+
+      return () => window.clearTimeout(timeoutId);
     }
-  }
+  }, [messages]);
 
   return {
-    chatState,
-    dispatch,
+    chatState: {
+      conversationId,
+      messages: storedMessages,
+      userId,
+      loadingMessages: isCreatingConversation || isUpdatingConversation,
+      error,
+    } satisfies ChatState,
     handleChatSubmit,
     handleInputChange,
     input,
+    selectConversation,
   };
 }
+
 export default useChatHandlers;
