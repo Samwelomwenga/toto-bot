@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { supabase } from "../utils/supabase";
 import { toast, Slide } from "react-toastify";
+import { authClient } from "@/lib/auth-client";
+import { signInWithEmailAction } from "../actions/auth";
 export const FormSchema = z.object({
   email: z
     .string()
@@ -54,30 +55,15 @@ function useLogin() {
 
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    const { data: authListener } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (event === "SIGNED_IN") {
-          router.push("/");
-        }
-      }
-    );
-    return () => {
-      authListener.subscription.unsubscribe();
-    };
-  }
-  , [router]);
-
-
   const handleLogin = async (data: FormData) => {
     try {
       setIsLoading(true);
-      const { error } = await supabase.auth.signInWithPassword({
+      const { error } = await signInWithEmailAction({
         email: data.email,
         password: data.password,
       });
       if (error) {
-        throw new Error(error.message);
+        throw new Error(error);
       }
       toast.success("SignedIn!", {
         position: "top-center",
@@ -94,7 +80,6 @@ function useLogin() {
       router.refresh();
     } catch (e) {
       const error = e as Error;
-      console.log(error);
       toast.error(`${error.message}`, {
         position: "top-center",
         autoClose: 2000,
@@ -113,16 +98,19 @@ function useLogin() {
   const handleLogInWithGoogle = async () => {
     try {
       setIsLoading(true);
-      let { data, error } = await supabase.auth.signInWithOAuth({
+      const { data, error } = await authClient.signIn.social({
         provider: "google",
+        callbackURL: "/",
       });
 
       if (error) {
         throw new Error(error.message);
       }
+      if (data?.url) {
+        window.location.href = data.url;
+      }
     } catch (e) {
       const error = e as Error;
-      console.log(error);
       toast.error(`${error.message}`, {
         position: "top-center",
         autoClose: 2000,

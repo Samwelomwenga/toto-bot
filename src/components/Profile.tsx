@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import getInitials from "@/app/utils/functions/getInitials";
-import { supabase } from "@/app/utils/supabase";
 import { useRouter } from "next/navigation";
+import { signOutAction } from "@/app/actions/auth";
 type ProfileProps = {
   userName: string;
 };
@@ -33,7 +33,7 @@ function Avatar({ userName }: { userName: string }) {
 function LogOut() {
   const router = useRouter();
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    await signOutAction();
     router.refresh();
   };
   return (

@@ -2,9 +2,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { supabase } from "../utils/supabase";
 import { Slide, toast } from "react-toastify";
 import { useRouter } from "next/navigation";
+import { resetPasswordAction } from "../actions/auth";
 
 const updatePasswordSchema = z.object({
   password: z
@@ -38,14 +38,17 @@ function useUpdatePassword() {
     setIsLoading(true);
     const { password } = formData;
     try {
-      const { data, error } = await supabase.auth.updateUser({
-        password: password,
+      const token = new URLSearchParams(window.location.search).get("token");
+      if (!token) {
+        throw new Error("Password reset token is missing");
+      }
+      const { error } = await resetPasswordAction({
+        newPassword: password,
+        token,
       });
       if (error) {
-        console.error(error.message);
-        throw new Error(error.message);
+        throw new Error(error);
       }
-      console.log(data);
       toast.success("Password updated successfully", {
         position: "top-center",
         autoClose: 5000,
@@ -60,7 +63,6 @@ function useUpdatePassword() {
       router.push("/");
     } catch (e) {
       const error = e as Error;
-      console.error(error.message);
       toast.error(`${error.message}`, {
         position: "top-center",
         autoClose: 5000,

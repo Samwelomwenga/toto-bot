@@ -3,8 +3,8 @@ import { useForm } from "react-hook-form";
 import { Slide, toast } from "react-toastify";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { supabase } from "../utils/supabase";
 import { useRouter } from "next/navigation";
+import { requestPasswordResetAction } from "../actions/auth";
 
 const RecoverPasswordSchema = z.object({
   email: z
@@ -50,11 +50,12 @@ function useRecoverPassword() {
     setIsLoading(true);
     try {
       const { email } = formData;
-      let {error } = await supabase.auth.resetPasswordForEmail(email, {
+      const { error } = await requestPasswordResetAction({
+        email,
         redirectTo: `${location.origin}/update`,
         });
       if (error) {
-        throw new Error(error.message);
+        throw new Error(error);
       }
       toast.success(`Password recovery email sent to ${email}`, {
         position: "top-center",
@@ -67,10 +68,9 @@ function useRecoverPassword() {
         theme: "colored",
         transition: Slide,
       });
-      router.push("/update");
+      router.push("/login");
     } catch (e) {
       const error = e as Error;
-      console.log(error.message);
       toast.error(`${error.message}`, {
         position: "top-center",
         autoClose: 5000,

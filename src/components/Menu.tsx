@@ -1,28 +1,17 @@
 "use client";
-import { MutableRefObject, forwardRef, useState } from "react";
+import { forwardRef } from "react";
 import Profile from "./Profile";
 import CreateChat from "./CreateChat";
-import { supabase } from "@/app/utils/supabase";
+import { authClient } from "@/lib/auth-client";
 
 type MenuProps = {
   isOpen: boolean;
   children: React.ReactNode;
 };
 const Menu=forwardRef<HTMLElement,MenuProps>(({ isOpen, children},ref)=> {
-  const [userName, setUserName] = useState<string>("");
+  const { data: session } = authClient.useSession();
+  const userName = session?.user.name ?? "";
 
-  const getUserName = async () => {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    if(session){
-    const userName: string = session.user.user_metadata.user_name
-      ??session.user.user_metadata.full_name;
-      setUserName(userName);
-    }
-  };
-  getUserName();
-  console.log("ref",ref)
   return (
     
       <aside

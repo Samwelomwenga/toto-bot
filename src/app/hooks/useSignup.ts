@@ -4,8 +4,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { toast, Slide } from "react-toastify";
-import { supabase } from "../utils/supabase";
-import { User } from "@supabase/supabase-js";
+import { authClient } from "@/lib/auth-client";
+import { signUpWithEmailAction } from "../actions/auth";
 
 export const SignupSchema = z.object({
   name: z
@@ -69,32 +69,20 @@ function useSignup() {
   });
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-  const isEmailVerified = user?.identities?.[0]?.identity_data
-    ?.email_verified as boolean;
+  const [isEmailVerified] = useState<boolean | undefined>(undefined);
 
   const handleSignup = async (formData: SignupData) => {
     setIsLoading(true);
     try {
-      const { data, error } = await supabase.auth.signUp({
+      const { error } = await signUpWithEmailAction({
+        name: formData.name,
         email: formData.email,
         password: formData.password,
-        options: {
-          data: {
-            user_name: formData.name,
-          },
-          emailRedirectTo: `${location.origin}`,
-        },
       });
 
       if (error) {
-        throw new Error(error.message);
+        throw new Error(error);
       }
-      const identities = data?.user?.identities;
-      if (!identities?.length) {
-        throw new Error("User already exists! Please login.");
-      }
-      setUser(data.user);
       toast.success("SignedUP!", {
         position: "top-center",
         autoClose: 5000,
@@ -106,10 +94,10 @@ function useSignup() {
         theme: "colored",
         transition: Slide,
       });
+      router.replace("/");
       router.refresh();
     } catch (e) {
       const error = e as Error;
-      console.log(error.message);
       toast.error(`${error.message}`, {
         position: "top-center",
         autoClose: 5000,
@@ -128,16 +116,19 @@ function useSignup() {
   const handleSignUpWithGoogle = async () => {
     try {
       setIsLoading(true);
-      let {  error } = await supabase.auth.signInWithOAuth({
+      const { data, error } = await authClient.signIn.social({
         provider: 'google',
+        callbackURL: "/",
       })
       if (error) {
         throw new Error(error.message);
       }
+      if (data?.url) {
+        window.location.href = data.url;
+      }
       router.refresh();
     } catch (e) {
       const error = e as Error;
-      console.log(error.message);
       toast.error(`${error.message}`, {
         position: "top-center",
         autoClose: 5000,
