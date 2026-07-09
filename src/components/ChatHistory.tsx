@@ -1,4 +1,4 @@
-import useHistory from "@/app/hooks/useHistory";
+import { useConversationsQuery } from "@/features/conversations/hooks/useConversation";
 import History from "./History";
 
 export type ChatHistoryProps = {
@@ -6,7 +6,7 @@ export type ChatHistoryProps = {
 };
 
 function ChatHistory({ onSelectConversation }: ChatHistoryProps) {
-  const { history,loading,error } = useHistory();
+  const { data: history = [], isPending, error } = useConversationsQuery();
   return (
     <div className=" fixed top-20 left-4 bottom-20 w-64 md:w-60 p-3">
       <h2 className="text-center text-yellow-green dark:text-bright-orange text-lg font-bold">Chat History</h2>
@@ -23,7 +23,7 @@ function ChatHistory({ onSelectConversation }: ChatHistoryProps) {
             />
           ))
         ) : 
-          loading?<p className="text-center">Loading...</p>:<p className="text-center ">No chat history</p>
+          isPending?<p className="text-center">Loading...</p>:<p className="text-center ">No chat history</p>
         }
       </div>
     </div>

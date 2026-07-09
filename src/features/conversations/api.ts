@@ -1,6 +1,6 @@
-import type { Message } from "@/app/hooks/useChatHandlers";
 import { API_ROUTES } from "@/constants/api";
 import { parseHttpError } from "@/lib/http";
+import type { Message } from "./types";
 
 export async function fetchConversations() {
   const response = await fetch(API_ROUTES.conversations);

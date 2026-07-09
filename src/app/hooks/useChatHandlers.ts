@@ -3,14 +3,13 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import type { UIMessage } from "ai";
 import { API_ROUTES } from "@/constants/api";
-import { useCreateConversationMutation } from "@/features/conversations/hooks/useCreateConversationMutation";
-import { useUpdateConversationMutation } from "@/features/conversations/hooks/useUpdateConversationMutation";
+import {
+  useCreateConversationMutation,
+  useUpdateConversationMutation,
+} from "@/features/conversations/hooks/useConversation";
+import type { Message } from "@/features/conversations/types";
 
-export type Message = {
-  id: string;
-  role: string;
-  content: string;
-};
+export type { Message } from "@/features/conversations/types";
 
 const getMessageText = (message: UIMessage) =>
   message.parts
@@ -38,9 +37,9 @@ function useChatHandlers() {
   const [userId, setUserId] = useState<string>();
   const [error, setError] = useState<ChatState["error"]>(null);
   const [input, setInput] = useState("");
-  const { mutateAsync: createConversation, isPending: isCreatingConversation } =
+  const { mutate: createConversation, isPending: isCreatingConversation } =
     useCreateConversationMutation();
-  const { mutateAsync: updateConversation, isPending: isUpdatingConversation } =
+  const { mutate: updateConversation, isPending: isUpdatingConversation } =
     useUpdateConversationMutation();
   const { messages, sendMessage } = useChat({
     transport: new DefaultChatTransport({
@@ -48,27 +47,37 @@ function useChatHandlers() {
     }),
   });
 
-  const persistMessages = useEffectEvent(async (chatMessages: Message[]) => {
-    try {
-      setError(null);
+  const persistMessages = useEffectEvent((chatMessages: Message[]) => {
+    setError(null);
 
-      if (conversationId) {
-        const conversation = await updateConversation({
+    if (conversationId) {
+      updateConversation(
+        {
           id: conversationId,
           messages: chatMessages,
-        });
-        setStoredMessages(conversation.messages);
-        return;
-      }
-
-      const conversation = await createConversation(chatMessages);
-      setConversationId(conversation.id);
-      setStoredMessages(conversation.messages);
-      setUserId(conversation.userId);
-    } catch (caughtError) {
-      const nextError = caughtError as Error;
-      setError({ message: nextError.message, isError: true });
+        },
+        {
+          onSuccess: (conversation) => {
+            setStoredMessages(conversation.messages);
+          },
+          onError: (caughtError) => {
+            setError({ message: caughtError.message, isError: true });
+          },
+        }
+      );
+      return;
     }
+
+    createConversation(chatMessages, {
+      onSuccess: (conversation) => {
+        setConversationId(conversation.id);
+        setStoredMessages(conversation.messages);
+        setUserId(conversation.userId);
+      },
+      onError: (caughtError) => {
+        setError({ message: caughtError.message, isError: true });
+      },
+    });
   });
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

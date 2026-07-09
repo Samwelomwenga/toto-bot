@@ -1,6 +1,5 @@
-import { queryOptions, type QueryKey } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 
-import type { Message } from "@/app/hooks/useChatHandlers";
 import {
   createConversation,
   deleteConversation,
@@ -8,6 +7,7 @@ import {
   fetchConversations,
   updateConversation,
 } from "./api";
+import type { Message } from "./types";
 
 const conversationKeys = {
   all: () => ["conversations"] as const,
@@ -35,17 +35,14 @@ export const conversationMutations = {
   create: () => ({
     mutationKey: conversationQueries.all(),
     mutationFn: createConversation,
-    meta: conversationMutationMeta(),
   }),
   update: () => ({
     mutationKey: conversationQueries.all(),
     mutationFn: updateConversation,
-    meta: conversationMutationMeta(),
   }),
   delete: () => ({
     mutationKey: conversationQueries.all(),
     mutationFn: deleteConversation,
-    meta: conversationMutationMeta(),
   }),
   load: () => ({
     mutationKey: [...conversationQueries.all(), "load"] as const,
@@ -56,9 +53,3 @@ export const conversationMutations = {
 export type CreateConversationVariables = Message[];
 export type UpdateConversationVariables = { id: string; messages: Message[] };
 export type DeleteConversationVariables = string;
-
-function conversationMutationMeta(): { invalidates: QueryKey[] } {
-  return {
-    invalidates: [conversationQueries.lists()],
-  };
-}
