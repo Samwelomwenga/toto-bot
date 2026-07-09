@@ -69,7 +69,6 @@ function useSignup() {
   });
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const [isEmailVerified] = useState<boolean | undefined>(undefined);
 
   const handleSignup = async (formData: SignupData) => {
     setIsLoading(true);
@@ -151,7 +150,6 @@ function useSignup() {
     errors,
     isLoading,
     handleSignup,
-    isEmailVerified,
   };
 }
 

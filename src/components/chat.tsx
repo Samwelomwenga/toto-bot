@@ -2,12 +2,13 @@
 
 import { ChangeEvent, FormEvent } from "react";
 import { IoSend } from "react-icons/io5";
-import { ChatState } from "@/app/hooks/useChatHandlers";
+import type { Message } from "@/features/conversations/types";
 import Logo from "./Logo";
 import ChatPlaceholder from "../../ChatPlaceholder";
 
 type MyComponentProps = {
-  chatState: ChatState;
+  messages: Message[];
+  loadingMessages: boolean;
   handleChatSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
   handleInputChange: (
     e: ChangeEvent<HTMLInputElement> | ChangeEvent<HTMLTextAreaElement>
@@ -16,18 +17,18 @@ type MyComponentProps = {
 };
 
 export default function MyComponent({
-  chatState,
+  messages,
+  loadingMessages,
   handleChatSubmit,
   handleInputChange,
   input,
 }: MyComponentProps) {
-  const { messages } = chatState;
   return (
     <div className="mx-auto w-full px-1 py-2 md:col-start-3 md:col-span-3 mb-20 h-full">
       <ul className="space-y-3 w-full md:space-y-6 md:py-8 mb-4">
         {messages.length ? (
-          chatState.messages.map((message) =>
-            chatState.loadingMessages ? (
+          messages.map((message) =>
+            loadingMessages ? (
               <ChatPlaceholder key={message.id} />
             ) : (
               <li

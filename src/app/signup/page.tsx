@@ -4,7 +4,6 @@ import { FcGoogle } from "react-icons/fc";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import useSignup from "../hooks/useSignup";
-import ConfirmEmailPrompt from "@/components/ConfirmEmailPrompt";
 import InputField from "@/components/InputField";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
 
@@ -16,7 +15,6 @@ export default function Signup() {
     errors,
     isLoading,
     handleSignup,
-    isEmailVerified,
   } = useSignup();
 
   return (
@@ -24,7 +22,6 @@ export default function Signup() {
       <ToastContainer />
       <main className="bg-gray-300 dark:bg-blue-charcoal h-svh w-full  text-black dark:text-white grid place-items-center">
         <ThemeSwitcher />
-        {isEmailVerified === false && <ConfirmEmailPrompt />}
         <h1 className=" text-2xl md:text-4xl lg:text-2xl font-semibold text-center">Sign Up</h1>
         <p className="text-center text-xl">
           <span className="block font-bold">Create an account</span> Sign up to
