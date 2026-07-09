@@ -3,11 +3,10 @@ import postgres from "postgres";
 
 import * as schema from "./schema";
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is required");
-}
+const databaseUrl =
+  process.env.DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/toto_bot";
 
-const client = postgres(process.env.DATABASE_URL, {
+const client = postgres(databaseUrl, {
   prepare: false,
 });
 
