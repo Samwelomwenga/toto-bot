@@ -2,7 +2,7 @@ import { google } from "@ai-sdk/google";
 import { createUIMessageStreamResponse, streamText, toUIMessageStream } from "ai";
 import { injectCustomData } from "./injectCustomData";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 
 export async function POST(req: Request) {

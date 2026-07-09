@@ -11,7 +11,7 @@ import ChatHistory from "@/components/ChatHistory";
 import Logo from "@/components/Logo";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 export default function Page() {
   const [isOpen, setIsOpen] = useState(false);
