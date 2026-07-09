@@ -5,7 +5,6 @@ import type { UIMessage } from "ai";
 import chatReducer from "@/app/utils/reducers/chatReducer";
 import insertConversation from "../utils/functions/insertConversation";
 import updateConversation from "../utils/functions/updateConversation";
-import { supabase } from "../utils/supabase";
 import { debounce } from "lodash";
 
 export type Message = {
@@ -59,7 +58,6 @@ function useChatHandlers() {
   useEffect(() => {
     // Call debouncedUpdateMessages only if there's a new message and some time has passed
     if (messages.length > 0) {
-      console.log("messages", messages);
       debouncedUpdateMessages(messages.map(toStoredMessage));
     }
   }, [messages]);
@@ -90,25 +88,20 @@ function useChatHandlers() {
           chatMessages,
           chatState.conversationId
         );
-        if (data && data.length > 0) {
-          const [{ messages }] = data;
-          const parsedMessages: Message[] = JSON.parse(messages);
-          dispatch({ type: "UPDATE_CHAT_STATE", payload: parsedMessages });
+        if (data) {
+          dispatch({ type: "UPDATE_CHAT_STATE", payload: data.messages });
         }
         return;
       }
 
       const data = await insertConversation(chatMessages);
-      if (data && data.length > 0) {
-        const userId = (await supabase.auth.getSession()).data.session?.user.id;
-        const [{ conversation_id, messages }] = data;
-        const parsedMessages: Message[] = JSON.parse(messages);
+      if (data) {
         dispatch({
           type: "SET_CHAT_STATE",
           payload: {
-            conversationId: conversation_id,
-            messages: parsedMessages,
-            userId: userId,
+            conversationId: data.id,
+            messages: data.messages,
+            userId: data.userId,
           },
         });
       }

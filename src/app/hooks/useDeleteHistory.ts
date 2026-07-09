@@ -1,16 +1,14 @@
 import { Slide, toast } from "react-toastify";
-import { supabase } from "../utils/supabase";
 
 function useDeleteHistory() {
   const handleDeleteHistory = async (conversationId: string) => {
     try {
-      const { error } = await supabase
-        .from("conversations")
-        .delete()
-        .eq("conversation_id", conversationId);
-      if (error) {
-        console.log(error);
-        throw new Error(error.message);
+      const response = await fetch(`/api/conversations/${conversationId}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? "Failed to delete conversation");
       }
       toast.success("History Deleted Successfully", {
         position: "top-center",
@@ -24,8 +22,6 @@ function useDeleteHistory() {
         transition: Slide,
       });
     } catch (e) {
-      const error = e as Error;
-      console.log(error);
       toast.error("An Error Occurred While Deleting History", {
         position: "top-center",
         autoClose: 2000,

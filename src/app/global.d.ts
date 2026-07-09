@@ -1,6 +1,11 @@
-import { Database as DB } from "lib/database.types";
+import type { StoredMessage } from "@/db/schema";
 
 declare global {
-    type Database = DB;
-    type Conversation=DB['public']['Tables']['conversations']['Row']
+  type Conversation = {
+    id: string;
+    userId: string;
+    messages: StoredMessage[];
+    createdAt: string;
+    updatedAt: string;
+  };
 }

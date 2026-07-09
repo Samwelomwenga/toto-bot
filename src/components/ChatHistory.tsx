@@ -19,8 +19,8 @@ function ChatHistory({ chatState, dispatch }: ChatHistoryProps) {
         {history.length ? (
           history.map((chat) => (
             <History
-              key={chat.conversation_id}
-              conversation_id={chat.conversation_id}
+              key={chat.id}
+              conversationId={chat.id}
               messages={chat.messages}
               chatState={chatState}
               dispatch={dispatch}

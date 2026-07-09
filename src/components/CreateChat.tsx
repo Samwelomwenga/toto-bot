@@ -1,9 +1,7 @@
 "use client";
-import useChatHandlers from "@/app/hooks/useChatHandlers";
 import { RiChatNewLine } from "react-icons/ri";
 function CreateChat() {
   const handleCreateChat = () => {
-    console.log("Create Chat");
     window.location.reload();
   };
   return (
